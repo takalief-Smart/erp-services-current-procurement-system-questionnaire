@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبيان نظام المشتريات الحالي - ERP المبسطة | تكاليف</title>
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            min-height: 100vh;
+            color: #1e3a3a;
+            padding: 20px;
+        }
+        
+        .main-header {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .company-badge {
+            background: rgba(82, 183, 136, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            border: 1px solid #52b788;
+            color: white;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            margin-bottom: 2rem;
+            background-color: #f8faf8;
+            border: 1px solid #e4f2e4;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            border-bottom: 2px solid #52b788;
+        }
+        
+        .btn-custom {
+            background: #52b788;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid #1e4a3b;
+        }
+        
+        .btn-custom:hover {
+            background: #2d6a4e;
+            transform: scale(1.05);
+            color: white;
+            box-shadow: 0 5px 20px rgba(82, 183, 136, 0.4);
+        }
+        
+        .btn-excel {
+            background: #1e4a3b;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-excel:hover {
+            background: #2d6a4e;
+            color: white;
+        }
+        
+        .btn-pdf {
+            background: #4a6b5a;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-pdf:hover {
+            background: #1e4a3b;
+            color: white;
+        }
+        
+        .form-label {
+            color: #2d6a4e;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e4f2e4;
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #52b788;
+            box-shadow: 0 0 0 0.2rem rgba(82, 183, 136, 0.25);
+        }
+        
+        .data-entry-section {
+            background: #f0f7f0;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 3px solid #52b788;
+        }
+        
+        .client-info-card {
+            background: linear-gradient(135deg, #f8faf8 0%, #ffffff 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 2px solid #52b788;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .client-info-title {
+            color: #1e4a3b;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .client-info-title i {
+            color: #52b788;
+            margin-left: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .required-field::after {
+            content: "*";
+            color: #dc3545;
+            margin-right: 4px;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+            border-radius: 50px 50px 0 0;
+            border-top: 3px solid #52b788;
+        }
+        
+        .footer-links {
+            color: #e4f2e4;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links:hover {
+            color: #52b788;
+            padding-right: 5px;
+        }
+        
+        .contact-item {
+            margin-bottom: 10px;
+            color: #e4f2e4;
+        }
+        
+        .contact-item i {
+            color: #52b788;
+            margin-left: 10px;
+            width: 20px;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(82, 183, 136, 0.2);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            color: #52b788;
+            transition: all 0.3s ease;
+            border: 1px solid #52b788;
+        }
+        
+        .social-icon:hover {
+            background: #52b788;
+            color: #0e3b2c;
+            transform: translateY(-3px);
+        }
+        
+        .nav-tabs-custom {
+            border-bottom: 3px solid #52b788;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            border-radius: 50px;
+            padding: 0.5rem;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            color: white !important;
+            font-weight: 600;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs-custom .nav-link i {
+            color: white;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            color: #1e4a3b !important;
+            background: #52b788;
+            border: 2px solid white;
+        }
+        
+        .nav-tabs-custom .nav-link.active i {
+            color: #1e4a3b;
+        }
+        
+        .preview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid #52b788;
+            margin-bottom: 1.5rem;
+        }
+        
+        .preview-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed #e4f2e4;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .preview-label {
+            font-weight: 600;
+            color: #1e4a3b;
+            width: 40%;
+        }
+        
+        .preview-value {
+            color: #2d6a4e;
+            width: 60%;
+            text-align: left;
+        }
+        
+        /* PDF Export Container */
+        #pdf-export-container {
+            position: fixed;
+            top: -99999px;
+            left: -99999px;
+            width: 800px;
+            background: white;
+            z-index: 9999;
+            padding: 30px;
+            opacity: 0;
+            pointer-events: none;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .pdf-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            direction: rtl;
+        }
+        
+        .pdf-cover {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+            border: 4px solid #52b788;
+            text-align: center;
+        }
+        
+        .pdf-section-title {
+            color: #1e4a3b;
+            font-size: 20px;
+            font-weight: 800;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 11px;
+            border: 1px solid #52b788;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .pdf-table th {
+            background: #1e4a3b;
+            color: white;
+            padding: 8px 6px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 11px;
+        }
+        
+        .pdf-table td {
+            padding: 6px;
+            border: 1px solid #e4f2e4;
+            text-align: right;
+            font-size: 10px;
+        }
+        
+        .pdf-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            border-radius: 15px;
+            border: 2px solid #52b788;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="main-header text-center no-print">
+        <div class="container">
+            <span class="company-badge mb-3">تكاليف | حلول أعمال ذكية</span>
+            <h1 class="display-4 fw-bold mt-3" style="color: white;">
+                <i class="fas fa-truck me-3"></i>
+                استبيان نظام المشتريات الحالي
+            </h1>
+            <p class="lead" style="color: white;">خدمة حلول ERP المبسطة - تحليل عمليات المشتريات وتقييم النظام الحالي</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-custom nav-fill" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="data-entry-tab" data-bs-toggle="tab" data-bs-target="#dataEntry" type="button" role="tab">
+                    <i class="fas fa-edit me-2"></i> استبيان المعلومات
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="preview-tab" data-bs-toggle="tab" data-bs-target="#preview" type="button" role="tab">
+                    <i class="fas fa-eye me-2"></i> معاينة التقرير
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Tab 1: Data Entry -->
+            <div class="tab-pane fade show active" id="dataEntry" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-truck me-2"></i> استبيان نظام المشتريات الحالي - ERP المبسطة
+                    </div>
+                    <div class="card-body">
+                        <!-- بيانات المنشأة -->
+                        <div class="client-info-card">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="client-info-title"><i class="fas fa-building"></i> بيانات المنشأة</div>
+                                    <div class="mb-3"><label class="form-label required-field">اسم المنشأة</label><input type="text" class="form-control" id="companyName" placeholder="أدخل اسم المنشأة"></div>
+                                    <div class="mb-3"><label class="form-label">النشاط الرئيسي</label><input type="text" class="form-control" id="businessActivity" placeholder="مثال: تصنيع / تجارة / خدمات"></div>
+                                    <div class="mb-3"><label class="form-label">حجم المنشأة</label><select class="form-select" id="companySize"><option value="">اختر...</option><option value="صغيرة (أقل من 50 موظف)">صغيرة (أقل من 50 موظف)</option><option value="متوسطة (50-250 موظف)">متوسطة (50-250 موظف)</option><option value="كبيرة (أكثر من 250 موظف)">كبيرة (أكثر من 250 موظف)</option></select></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="client-info-title"><i class="fas fa-address-card"></i> بيانات المسؤول</div>
+                                    <div class="mb-3"><label class="form-label required-field">اسم المسؤول عن التقييم</label><input type="text" class="form-control" id="contactPerson" placeholder="أدخل اسم المسؤول"></div>
+                                    <div class="mb-3"><label class="form-label required-field">المسمى الوظيفي</label><input type="text" class="form-control" id="jobTitle" placeholder="مثال: مدير المشتريات"></div>
+                                    <div class="mb-3"><label class="form-label required-field">البريد الإلكتروني</label><input type="email" class="form-control" id="clientEmail" placeholder="example@company.com"></div>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">رقم الهاتف</label><input type="tel" class="form-control" id="clientPhone" placeholder="رقم الهاتف"></div></div>
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">تاريخ التعبئة</label><input type="date" class="form-control" id="submissionDate" value="2026-03-30"></div></div>
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">العملة المستخدمة</label><select class="form-select" id="currencySelect"><option value="EGP" selected>جنيه مصري (EGP)</option><option value="SAR">ريال سعودي (SAR)</option><option value="AED">درهم إماراتي (AED)</option><option value="USD">دولار أمريكي (USD)</option></select></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الأول: معلومات عامة عن نظام المشتريات -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-info-circle me-2"></i> القسم الأول: معلومات عامة عن نظام المشتريات</h4>
+                            <div class="row">
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">نظام المشتريات المستخدم حالياً</label><select class="form-select" id="procurementSystem"><option value="">اختر...</option><option value="Excel/Google Sheets">Excel/Google Sheets</option><option value="برنامج محاسبي منفصل">برنامج محاسبي منفصل</option><option value="نظام ERP متكامل">نظام ERP متكامل</option><option value="نظام سحابي متخصص">نظام سحابي متخصص</option><option value="لا يوجد نظام">لا يوجد نظام</option></select></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">اسم البرنامج المستخدم (إن وجد)</label><input type="text" class="form-control" id="softwareName" placeholder="مثال: Oracle, SAP, نظام داخلي"></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">مدة استخدام النظام الحالي</label><select class="form-select" id="usageDuration"><option value="">اختر...</option><option value="أقل من سنة">أقل من سنة</option><option value="1-3 سنوات">1-3 سنوات</option><option value="3-5 سنوات">3-5 سنوات</option><option value="أكثر من 5 سنوات">أكثر من 5 سنوات</option></select></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">مستوى الرضا عن النظام الحالي</label><select class="form-select" id="satisfactionLevel"><option value="">اختر...</option><option value="مرتفع">مرتفع</option><option value="متوسط">متوسط</option><option value="منخفض">منخفض</option><option value="غير راضٍ تماماً">غير راضٍ تماماً</option></select></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الثاني: عمليات المشتريات اليومية -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-chart-simple me-2"></i> القسم الثاني: عمليات المشتريات اليومية</h4>
+                            <div class="row">
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">متوسط عدد طلبات الشراء الشهرية</label><input type="number" class="form-control" id="monthlyOrders" placeholder="مثال: 100 طلب"></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">متوسط قيمة طلب الشراء</label><input type="text" class="form-control" id="avgOrderValue" placeholder="مثال: 10,000 جنيه"></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">عدد الموردين النشطين</label><input type="number" class="form-control" id="activeSuppliers" placeholder="مثال: 150 مورد"></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">عدد موظفي المشتريات</label><input type="number" class="form-control" id="procurementStaff" placeholder="مثال: 5 موظفين"></div></div>
+                                <div class="col-md-12"><div class="mb-3"><label class="form-label">وصف عملية الشراء الحالية</label><textarea class="form-control" id="procurementProcess" rows="2" placeholder="صف كيفية إجراء عملية الشراء من البداية إلى النهاية"></textarea></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الثالث: المستندات والفواتير -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-file-invoice me-2"></i> القسم الثالث: المستندات والفواتير</h4>
+                            <div class="row">
+                                <div class="col-md-12"><label class="form-label">المستندات المستخدمة في نظام المشتريات (اختر ما يناسب)</label></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="docRequisition" value="طلبات شراء داخلية"><label class="form-check-label">طلبات شراء داخلية</label></div></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="docQuotation" value="عروض أسعار الموردين"><label class="form-check-label">عروض أسعار الموردين</label></div></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="docPurchaseOrder" value="أوامر شراء"><label class="form-check-label">أوامر شراء</label></div></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="docReceiving" value="إذن استلام مشتريات"><label class="form-check-label">إذن استلام مشتريات</label></div></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="docSupplierInvoice" value="فواتير الموردين"><label class="form-check-label">فواتير الموردين</label></div></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="docReturn" value="مرتجعات مشتريات"><label class="form-check-label">مرتجعات مشتريات</label></div></div>
+                                <div class="col-md-12"><div class="mb-3 mt-3"><label class="form-label">مستندات أخرى</label><input type="text" class="form-control" id="otherDocuments" placeholder="اذكر أي مستندات أخرى"></div></div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">طريقة ترقيم أوامر الشراء</label><select class="form-select" id="orderNumbering"><option value="">اختر...</option><option value="تلقائي (نظام)">تلقائي (نظام)</option><option value="يدوي">يدوي</option><option value="مختلط">مختلط</option></select></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">توثيق فواتير الموردين</label><select class="form-select" id="invoiceDocumentation"><option value="">اختر...</option><option value="مركزية (قسم واحد)">مركزية (قسم واحد)</option><option value="لامركزية (أقسام متعددة)">لامركزية (أقسام متعددة)</option><option value="إلكتروني بالكامل">إلكتروني بالكامل</option></select></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الرابع: إدارة الموردين -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-handshake me-2"></i> القسم الرابع: إدارة الموردين</h4>
+                            <div class="row">
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">عدد الموردين النشطين</label><input type="number" class="form-control" id="suppliersCount" placeholder="مثال: 150 مورد"></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">نظام إدارة بيانات الموردين</label><select class="form-select" id="supplierManagement"><option value="">اختر...</option><option value="Excel/قوائم يدوية">Excel/قوائم يدوية</option><option value="برنامج منفصل">برنامج منفصل</option><option value="مدمج مع نظام المشتريات">مدمج مع نظام المشتريات</option><option value="لا يوجد نظام">لا يوجد نظام</option></select></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">تصنيف الموردين</label><select class="form-select" id="supplierClassification"><option value="">اختر...</option><option value="نعم، يوجد تصنيف (حسب المنتج/المنطقة)">نعم، يوجد تصنيف</option><option value="لا، لا يوجد تصنيف">لا، لا يوجد تصنيف</option><option value="تصنيف جزئي">تصنيف جزئي</option></select></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">تقييم أداء الموردين</label><select class="form-select" id="supplierEvaluation"><option value="">اختر...</option><option value="نعم، نظام تقييم دوري">نعم، نظام تقييم دوري</option><option value="نعم، تقييم غير منتظم">نعم، تقييم غير منتظم</option><option value="لا يوجد تقييم">لا يوجد تقييم</option></select></div></div>
+                                <div class="col-md-12"><div class="mb-3"><label class="form-label">شروط الدفع مع الموردين</label><textarea class="form-control" id="paymentTerms" rows="2" placeholder="اذكر شروط الدفع المعتمدة مع الموردين"></textarea></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الخامس: سياسات الشراء والموافقات -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-check-double me-2"></i> القسم الخامس: سياسات الشراء والموافقات</h4>
+                            <div class="row">
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">وجود سياسة شراء موثقة</label><select class="form-select" id="procurementPolicy"><option value="">اختر...</option><option value="نعم، سياسة واضحة">نعم، سياسة واضحة</option><option value="نعم، لكن غير موثقة">نعم، لكن غير موثقة</option><option value="لا توجد سياسة">لا توجد سياسة</option></select></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">نظام الموافقات على طلبات الشراء</label><select class="form-select" id="approvalSystem"><option value="">اختر...</option><option value="موافقة يدوية (توقيع)">موافقة يدوية (توقيع)</option><option value="موافقة إلكترونية (بريد)">موافقة إلكترونية (بريد)</option><option value="نظام موافقات آلي (Workflow)">نظام موافقات آلي (Workflow)</option><option value="لا يوجد نظام موافقات">لا يوجد نظام موافقات</option></select></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">عدد مستويات الموافقة</label><select class="form-select" id="approvalLevels"><option value="">اختر...</option><option value="مستوى واحد">مستوى واحد</option><option value="مستويين">مستويين</option><option value="ثلاثة مستويات">ثلاثة مستويات</option><option value="أكثر من ثلاثة">أكثر من ثلاثة</option></select></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">حدود الصلاحيات المالية للمشتريات</label><input type="text" class="form-control" id="financialLimits" placeholder="مثال: حتى 50,000 جنيه للمدير"></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم السادس: طرق الدفع للموردين -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-credit-card me-2"></i> القسم السادس: طرق الدفع للموردين</h4>
+                            <div class="row">
+                                <div class="col-md-12"><label class="form-label">طرق الدفع للموردين (اختر ما يناسب)</label></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="paymentCash" value="نقدي"><label class="form-check-label">نقدي</label></div></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="paymentBank" value="تحويل بنكي"><label class="form-check-label">تحويل بنكي</label></div></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="paymentCheck" value="شيكات"><label class="form-check-label">شيكات</label></div></div>
+                                <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="paymentCredit" value="أجل (ائتمان)"><label class="form-check-label">أجل (ائتمان)</label></div></div>
+                                <div class="col-md-12"><div class="mb-3 mt-3"><label class="form-label">متوسط فترة السداد للموردين (أيام)</label><input type="number" class="form-control" id="paymentPeriod" placeholder="مثال: 45 يوم"></div></div>
+                                <div class="col-md-12"><div class="mb-3"><label class="form-label">نسبة المشتريات الآجلة</label><input type="text" class="form-control" id="creditPurchasesPercent" placeholder="مثال: 70% من إجمالي المشتريات"></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم السابع: مشاكل وتحديات نظام المشتريات -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-exclamation-triangle me-2"></i> القسم السابع: مشاكل وتحديات نظام المشتريات</h4>
+                            <div class="row">
+                                <div class="col-md-12"><label class="form-label">المشاكل الموجودة في نظام المشتريات الحالي (اختر ما يناسب)</label></div>
+                                <div class="col-md-4"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="issueDelay" value="تأخر في إصدار أوامر الشراء"><label class="form-check-label">تأخر في إصدار أوامر الشراء</label></div></div>
+                                <div class="col-md-4"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="issuePricing" value="مشاكل في الأسعار مع الموردين"><label class="form-check-label">مشاكل في الأسعار مع الموردين</label></div></div>
+                                <div class="col-md-4"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="issueQuality" value="مشاكل في جودة المشتريات"><label class="form-check-label">مشاكل في جودة المشتريات</label></div></div>
+                                <div class="col-md-4"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="issueInventory" value="عدم التكامل مع المخزون"><label class="form-check-label">عدم التكامل مع المخزون</label></div></div>
+                                <div class="col-md-4"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="issueReports" value="صعوبة في استخراج تقارير المشتريات"><label class="form-check-label">صعوبة في استخراج تقارير المشتريات</label></div></div>
+                                <div class="col-md-4"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="issueManual" value="اعتماد كبير على العمل اليدوي"><label class="form-check-label">اعتماد كبير على العمل اليدوي</label></div></div>
+                                <div class="col-md-4"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="issueSuppliers" value="ضعف إدارة وتقييم الموردين"><label class="form-check-label">ضعف إدارة وتقييم الموردين</label></div></div>
+                                <div class="col-md-4"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="issueBudget" value="صعوبة في متابعة الميزانيات"><label class="form-check-label">صعوبة في متابعة الميزانيات</label></div></div>
+                                <div class="col-md-12"><div class="mb-3 mt-3"><label class="form-label">مشاكل أخرى</label><textarea class="form-control" id="otherIssues" rows="2" placeholder="اذكر أي مشاكل أخرى في نظام المشتريات"></textarea></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم الثامن: احتياجات وتطلعات -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-lightbulb me-2"></i> القسم الثامن: احتياجات وتطلعات</h4>
+                            <div class="row">
+                                <div class="col-md-12"><div class="mb-3"><label class="form-label">ما هي أهم التحسينات المطلوبة في نظام المشتريات؟</label><textarea class="form-control" id="improvements" rows="3" placeholder="اذكر أهم التحسينات التي ترغب فيها"></textarea></div></div>
+                                <div class="col-md-12"><div class="mb-3"><label class="form-label">التقارير المطلوبة في نظام المشتريات الجديد</label><textarea class="form-control" id="requiredReports" rows="3" placeholder="اذكر التقارير التي تحتاجها"></textarea></div></div>
+                                <div class="col-md-12"><div class="mb-3"><label class="form-label">أي معلومات إضافية</label><textarea class="form-control" id="additionalInfo" rows="2" placeholder="أي معلومات إضافية"></textarea></div></div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button class="btn btn-custom btn-lg" onclick="refreshPreview()"><i class="fas fa-sync-alt me-2"></i> تحديث المعاينة</button>
+                            <button class="btn btn-custom btn-lg mx-2" onclick="resetForm()"><i class="fas fa-undo me-2"></i> إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Preview -->
+            <div class="tab-pane fade" id="preview" role="tabpanel">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-file-alt me-2"></i> معاينة تقرير نظام المشتريات الحالي</div>
+                    <div class="card-body" id="previewContent"></div>
+                </div>
+                <div class="text-center mb-4 no-print">
+                    <button class="btn btn-excel btn-lg mx-2" onclick="exportToExcel()"><i class="fas fa-file-excel me-2"></i> تصدير (Excel)</button>
+                    <button class="btn btn-pdf btn-lg mx-2" onclick="exportToPDF(event)"><i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)</button>
+                    <button class="btn btn-custom btn-lg mx-2" onclick="window.print()"><i class="fas fa-print me-2"></i> طباعة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer no-print">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;">تكاليف - حلول أعمال ذكية</h5><p style="color: #e4f2e4;">نقدم خدمات حلول ERP المبسطة وتحليل نظام المشتريات.</p></div>
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;"><i class="fas fa-address-card me-2"></i>معلومات الاتصال</h5><div class="contact-item"><i class="fas fa-map-marker-alt"></i> القاهرة - مصر</div><div class="contact-item"><i class="fas fa-phone-alt"></i><a href="tel:+201044391177" class="footer-links">+20 104 439 1177</a></div><div class="contact-item"><i class="fas fa-envelope"></i><a href="mailto:info@takalief.com" class="footer-links">info@takalief.com</a></div><div class="contact-item"><i class="fas fa-globe"></i><a href="https://www.takalief.com" class="footer-links" target="_blank">www.takalief.com</a></div></div>
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;"><i class="fas fa-share-alt me-2"></i>تابعنا على</h5><div class="text-center"><a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a><a href="#" class="social-icon"><i class="fab fa-twitter"></i></a><a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a><a href="#" class="social-icon"><i class="fab fa-instagram"></i></a><a href="#" class="social-icon"><i class="fab fa-youtube"></i></a><a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a></div></div>
+            </div>
+            <hr>
+            <div class="row mt-3"><div class="col-md-6 text-md-start text-center"><p class="mb-0" style="color: #e4f2e4;"><i class="fas fa-copyright me-2" style="color: #52b788;"></i>2026 تكاليف - حلول أعمال ذكية. جميع الحقوق محفوظة</p></div><div class="col-md-6 text-md-end text-center"><a href="#" class="footer-links me-3">سياسة الخصوصية</a><a href="#" class="footer-links me-3">شروط الاستخدام</a><a href="#" class="footer-links">الدعم الفني</a></div></div>
+        </div>
+    </footer>
+
+    <div id="pdf-export-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let selectedCurrency = 'EGP';
+        const currencyNames = { 'EGP': 'جنيه مصري', 'SAR': 'ريال سعودي', 'AED': 'درهم إماراتي', 'USD': 'دولار أمريكي' };
+        
+        document.getElementById('currencySelect').addEventListener('change', function() {
+            selectedCurrency = this.value;
+            refreshPreview();
+        });
+        
+        function getDocumentsList() {
+            const docs = [];
+            const docIds = ['docRequisition', 'docQuotation', 'docPurchaseOrder', 'docReceiving', 'docSupplierInvoice', 'docReturn'];
+            docIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.checked) docs.push(el.value);
+            });
+            const other = document.getElementById('otherDocuments')?.value;
+            if (other) docs.push(other);
+            return docs;
+        }
+        
+        function getPaymentMethodsList() {
+            const methods = [];
+            const methodIds = ['paymentCash', 'paymentBank', 'paymentCheck', 'paymentCredit'];
+            methodIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.checked) methods.push(el.value);
+            });
+            return methods;
+        }
+        
+        function getIssuesList() {
+            const issues = [];
+            const issueIds = ['issueDelay', 'issuePricing', 'issueQuality', 'issueInventory', 'issueReports', 'issueManual', 'issueSuppliers', 'issueBudget'];
+            issueIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.checked) issues.push(el.value);
+            });
+            return issues;
+        }
+        
+        function getFieldValue(id, defaultValue = '—') {
+            const element = document.getElementById(id);
+            return element && element.value.trim() !== '' ? element.value.trim() : defaultValue;
+        }
+        
+        function getNumberValue(id, defaultValue = '—') {
+            const element = document.getElementById(id);
+            return element && element.value.trim() !== '' ? element.value : defaultValue;
+        }
+        
+        function getSelectText(id, defaultValue = '—') {
+            const select = document.getElementById(id);
+            if (select && select.options[select.selectedIndex] && select.options[select.selectedIndex].value !== '') {
+                return select.options[select.selectedIndex].text;
+            }
+            return defaultValue;
+        }
+        
+        function refreshPreview() {
+            const documents = getDocumentsList();
+            const paymentMethods = getPaymentMethodsList();
+            const issues = getIssuesList();
+            
+            const previewHtml = `
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-building me-2"></i>بيانات المنشأة</h4>
+                <div class="preview-item"><span class="preview-label">اسم المنشأة</span><span class="preview-value">${getFieldValue('companyName')}</span></div>
+                <div class="preview-item"><span class="preview-label">النشاط الرئيسي</span><span class="preview-value">${getFieldValue('businessActivity')}</span></div>
+                <div class="preview-item"><span class="preview-label">حجم المنشأة</span><span class="preview-value">${getSelectText('companySize')}</span></div>
+                <div class="preview-item"><span class="preview-label">المسؤول</span><span class="preview-value">${getFieldValue('contactPerson')} (${getFieldValue('jobTitle')})</span></div>
+                <div class="preview-item"><span class="preview-label">البريد الإلكتروني</span><span class="preview-value">${getFieldValue('clientEmail')}</span></div>
+                <div class="preview-item"><span class="preview-label">رقم الهاتف</span><span class="preview-value">${getFieldValue('clientPhone')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-info-circle me-2"></i>معلومات عامة عن نظام المشتريات</h4>
+                <div class="preview-item"><span class="preview-label">نظام المشتريات الحالي</span><span class="preview-value">${getSelectText('procurementSystem')}</span></div>
+                <div class="preview-item"><span class="preview-label">اسم البرنامج</span><span class="preview-value">${getFieldValue('softwareName')}</span></div>
+                <div class="preview-item"><span class="preview-label">مدة الاستخدام</span><span class="preview-value">${getSelectText('usageDuration')}</span></div>
+                <div class="preview-item"><span class="preview-label">مستوى الرضا</span><span class="preview-value">${getSelectText('satisfactionLevel')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-chart-simple me-2"></i>عمليات المشتريات اليومية</h4>
+                <div class="preview-item"><span class="preview-label">متوسط طلبات الشراء الشهرية</span><span class="preview-value">${getNumberValue('monthlyOrders')}</span></div>
+                <div class="preview-item"><span class="preview-label">متوسط قيمة طلب الشراء</span><span class="preview-value">${getFieldValue('avgOrderValue')}</span></div>
+                <div class="preview-item"><span class="preview-label">عدد الموردين النشطين</span><span class="preview-value">${getNumberValue('activeSuppliers')}</span></div>
+                <div class="preview-item"><span class="preview-label">عدد موظفي المشتريات</span><span class="preview-value">${getNumberValue('procurementStaff')}</span></div>
+                <div class="preview-item"><span class="preview-label">وصف عملية الشراء</span><span class="preview-value">${getFieldValue('procurementProcess')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-file-invoice me-2"></i>المستندات والفواتير</h4>
+                <div class="preview-item"><span class="preview-label">المستندات المستخدمة</span><span class="preview-value">${documents.length ? documents.join('، ') : 'لا توجد'}</span></div>
+                <div class="preview-item"><span class="preview-label">طريقة ترقيم أوامر الشراء</span><span class="preview-value">${getSelectText('orderNumbering')}</span></div>
+                <div class="preview-item"><span class="preview-label">توثيق فواتير الموردين</span><span class="preview-value">${getSelectText('invoiceDocumentation')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-handshake me-2"></i>إدارة الموردين</h4>
+                <div class="preview-item"><span class="preview-label">عدد الموردين النشطين</span><span class="preview-value">${getNumberValue('suppliersCount')}</span></div>
+                <div class="preview-item"><span class="preview-label">نظام إدارة الموردين</span><span class="preview-value">${getSelectText('supplierManagement')}</span></div>
+                <div class="preview-item"><span class="preview-label">تصنيف الموردين</span><span class="preview-value">${getSelectText('supplierClassification')}</span></div>
+                <div class="preview-item"><span class="preview-label">تقييم أداء الموردين</span><span class="preview-value">${getSelectText('supplierEvaluation')}</span></div>
+                <div class="preview-item"><span class="preview-label">شروط الدفع</span><span class="preview-value">${getFieldValue('paymentTerms')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-check-double me-2"></i>سياسات الشراء والموافقات</h4>
+                <div class="preview-item"><span class="preview-label">سياسة شراء موثقة</span><span class="preview-value">${getSelectText('procurementPolicy')}</span></div>
+                <div class="preview-item"><span class="preview-label">نظام الموافقات</span><span class="preview-value">${getSelectText('approvalSystem')}</span></div>
+                <div class="preview-item"><span class="preview-label">مستويات الموافقة</span><span class="preview-value">${getSelectText('approvalLevels')}</span></div>
+                <div class="preview-item"><span class="preview-label">حدود الصلاحيات المالية</span><span class="preview-value">${getFieldValue('financialLimits')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-credit-card me-2"></i>طرق الدفع للموردين</h4>
+                <div class="preview-item"><span class="preview-label">طرق الدفع المتاحة</span><span class="preview-value">${paymentMethods.length ? paymentMethods.join('، ') : 'لا توجد'}</span></div>
+                <div class="preview-item"><span class="preview-label">متوسط فترة السداد</span><span class="preview-value">${getNumberValue('paymentPeriod')} يوم</span></div>
+                <div class="preview-item"><span class="preview-label">نسبة المشتريات الآجلة</span><span class="preview-value">${getFieldValue('creditPurchasesPercent')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-exclamation-triangle me-2"></i>المشاكل والتحديات</h4>
+                <div class="preview-item"><span class="preview-label">المشاكل الموجودة</span><span class="preview-value">${issues.length ? issues.join('، ') : 'لا توجد مشاكل محددة'}</span></div>
+                <div class="preview-item"><span class="preview-label">مشاكل أخرى</span><span class="preview-value">${getFieldValue('otherIssues')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-lightbulb me-2"></i>احتياجات وتطلعات</h4>
+                <div class="preview-item"><span class="preview-label">التحسينات المطلوبة</span><span class="preview-value">${getFieldValue('improvements')}</span></div>
+                <div class="preview-item"><span class="preview-label">التقارير المطلوبة</span><span class="preview-value">${getFieldValue('requiredReports')}</span></div>
+                <div class="preview-item"><span class="preview-label">معلومات إضافية</span><span class="preview-value">${getFieldValue('additionalInfo')}</span></div></div>
+                
+                <div class="preview-card text-center"><hr><p style="color: #1e4a3b;"><i class="fas fa-check-circle me-2"></i>تم تعبئة استبيان نظام المشتريات الحالي بنجاح</p><p class="text-muted small">تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</p></div>
+            `;
+            document.getElementById('previewContent').innerHTML = previewHtml;
+        }
+        
+        function resetForm() { if(confirm('هل أنت متأكد من إعادة تعيين جميع البيانات؟')) location.reload(); }
+        
+        function exportToExcel() {
+            const companyName = getFieldValue('companyName', 'منشأة');
+            const documents = getDocumentsList();
+            const paymentMethods = getPaymentMethodsList();
+            const issues = getIssuesList();
+            
+            const excelData = [
+                ['استبيان نظام المشتريات الحالي', 'خدمة حلول ERP المبسطة'],
+                ['تاريخ التقرير', new Date().toLocaleDateString('ar-EG')],
+                ['اسم المنشأة', companyName],
+                ['المسؤول', getFieldValue('contactPerson')],
+                ['المسمى الوظيفي', getFieldValue('jobTitle')],
+                ['البريد الإلكتروني', getFieldValue('clientEmail')],
+                ['رقم الهاتف', getFieldValue('clientPhone')],
+                [], ['1. معلومات عامة:', ''],
+                ['نظام المشتريات الحالي', getSelectText('procurementSystem')],
+                ['اسم البرنامج', getFieldValue('softwareName')],
+                ['مدة الاستخدام', getSelectText('usageDuration')],
+                ['مستوى الرضا', getSelectText('satisfactionLevel')],
+                [], ['2. عمليات المشتريات اليومية:', ''],
+                ['متوسط طلبات الشراء الشهرية', getNumberValue('monthlyOrders')],
+                ['متوسط قيمة طلب الشراء', getFieldValue('avgOrderValue')],
+                ['عدد الموردين النشطين', getNumberValue('activeSuppliers')],
+                ['عدد موظفي المشتريات', getNumberValue('procurementStaff')],
+                ['وصف عملية الشراء', getFieldValue('procurementProcess')],
+                [], ['3. المستندات والفواتير:', ''],
+                ['المستندات المستخدمة', documents.length ? documents.join('، ') : 'لا توجد'],
+                ['طريقة ترقيم أوامر الشراء', getSelectText('orderNumbering')],
+                ['توثيق فواتير الموردين', getSelectText('invoiceDocumentation')],
+                [], ['4. إدارة الموردين:', ''],
+                ['عدد الموردين النشطين', getNumberValue('suppliersCount')],
+                ['نظام إدارة الموردين', getSelectText('supplierManagement')],
+                ['تصنيف الموردين', getSelectText('supplierClassification')],
+                ['تقييم أداء الموردين', getSelectText('supplierEvaluation')],
+                ['شروط الدفع', getFieldValue('paymentTerms')],
+                [], ['5. سياسات الشراء والموافقات:', ''],
+                ['سياسة شراء موثقة', getSelectText('procurementPolicy')],
+                ['نظام الموافقات', getSelectText('approvalSystem')],
+                ['مستويات الموافقة', getSelectText('approvalLevels')],
+                ['حدود الصلاحيات المالية', getFieldValue('financialLimits')],
+                [], ['6. طرق الدفع للموردين:', ''],
+                ['طرق الدفع المتاحة', paymentMethods.length ? paymentMethods.join('، ') : 'لا توجد'],
+                ['متوسط فترة السداد (أيام)', getNumberValue('paymentPeriod')],
+                ['نسبة المشتريات الآجلة', getFieldValue('creditPurchasesPercent')],
+                [], ['7. المشاكل والتحديات:', ''],
+                ['المشاكل الموجودة', issues.length ? issues.join('، ') : 'لا توجد'],
+                ['مشاكل أخرى', getFieldValue('otherIssues')],
+                [], ['8. احتياجات وتطلعات:', ''],
+                ['التحسينات المطلوبة', getFieldValue('improvements')],
+                ['التقارير المطلوبة', getFieldValue('requiredReports')],
+                ['معلومات إضافية', getFieldValue('additionalInfo')],
+                [], ['للتواصل: info@takalief.com | +20 104 439 1177'], ['www.takalief.com']
+            ];
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            ws['!cols'] = [{wch:30}, {wch:50}];
+            XLSX.utils.book_append_sheet(wb, ws, 'نظام_المشتريات');
+            XLSX.writeFile(wb, `Procurement_System_${companyName.replace(/\s/g, '_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
+            alert('تم تصدير استبيان Excel بنجاح');
+        }
+        
+        async function exportToPDF(event) {
+            try {
+                const exportBtn = event.target;
+                const originalText = exportBtn.innerHTML;
+                exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> جاري إعداد التقرير...';
+                exportBtn.disabled = true;
+                
+                const pdfContainer = document.getElementById('pdf-export-container');
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '1';
+                pdfContainer.style.position = 'absolute';
+                pdfContainer.style.top = '0';
+                pdfContainer.style.left = '0';
+                pdfContainer.style.zIndex = '9999';
+                
+                const companyName = getFieldValue('companyName', 'غير محدد');
+                const contactPerson = getFieldValue('contactPerson', 'غير محدد');
+                const currentDate = new Date().toLocaleDateString('ar-EG');
+                const documents = getDocumentsList();
+                const paymentMethods = getPaymentMethodsList();
+                const issues = getIssuesList();
+                
+                const pdfWrapper = document.createElement('div');
+                pdfWrapper.className = 'pdf-wrapper';
+                pdfWrapper.innerHTML = `
+                    <div class="pdf-cover">
+                        <h1>استبيان نظام المشتريات الحالي</h1>
+                        <h3>خدمة حلول ERP المبسطة</h3>
+                        <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 30px; border: 2px solid #52b788;">
+                            <p style="font-size: 18px;">المنشأة: ${companyName}</p>
+                            <p style="font-size: 16px;">المسؤول: ${contactPerson}</p>
+                            <p style="font-size: 16px;">تاريخ التقرير: ${currentDate}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="page-break-before: always;">
+                        <h2 class="pdf-section-title">بيانات المنشأة</h2>
+                        <table class="pdf-table">\n                             ox<th style="width: 35%;">البيان</th><th>القيمة</th> </tr>
+                             <tr><td style="text-align:right;">اسم المنشأة</td><td style="text-align:right;">${getFieldValue('companyName')}</td></tr>
+                             <tr><td style="text-align:right;">النشاط الرئيسي</td><td style="text-align:right;">${getFieldValue('businessActivity')}</td></tr>
+                             <tr><td style="text-align:right;">حجم المنشأة</td><td style="text-align:right;">${getSelectText('companySize')}</td></tr>
+                             <tr><td style="text-align:right;">المسؤول</td><td style="text-align:right;">${getFieldValue('contactPerson')} (${getFieldValue('jobTitle')})</td></tr>
+                             <tr><td style="text-align:right;">البريد الإلكتروني</td><td style="text-align:right;">${getFieldValue('clientEmail')}</td></tr>
+                             <tr><td style="text-align:right;">رقم الهاتف</td><td style="text-align:right;">${getFieldValue('clientPhone')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">معلومات عامة عن نظام المشتريات</h2>
+                        <table class="pdf-table">\n                             <tr><th style="width: 35%;">البيان</th><th>القيمة</th> </tr>
+                             <tr><td style="text-align:right;">نظام المشتريات الحالي</td><td style="text-align:right;">${getSelectText('procurementSystem')}</td></tr>
+                             <tr><td style="text-align:right;">اسم البرنامج</td><td style="text-align:right;">${getFieldValue('softwareName')}</td></tr>
+                             <tr><td style="text-align:right;">مدة الاستخدام</td><td style="text-align:right;">${getSelectText('usageDuration')}</td></tr>
+                             <tr><td style="text-align:right;">مستوى الرضا</td><td style="text-align:right;">${getSelectText('satisfactionLevel')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">عمليات المشتريات اليومية</h2>
+                        <table class="pdf-table">\n                             <tr><th style="width: 35%;">البيان</th><th>القيمة</th> </tr>
+                             <tr><td style="text-align:right;">متوسط طلبات الشراء الشهرية</td><td style="text-align:right;">${getNumberValue('monthlyOrders')}</td></tr>
+                             <tr><td style="text-align:right;">متوسط قيمة طلب الشراء</td><td style="text-align:right;">${getFieldValue('avgOrderValue')}</td></tr>
+                             <tr><td style="text-align:right;">عدد الموردين النشطين</td><td style="text-align:right;">${getNumberValue('activeSuppliers')}</td></tr>
+                             <tr><td style="text-align:right;">عدد موظفي المشتريات</td><td style="text-align:right;">${getNumberValue('procurementStaff')}</td></tr>
+                             <tr><td style="text-align:right;">وصف عملية الشراء</td><td style="text-align:right;">${getFieldValue('procurementProcess')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">المستندات والفواتير</h2>
+                        <table class="pdf-table">\n                             <tr><th style="width: 35%;">البيان</th><th>القيمة</th> </tr>
+                             <tr><td style="text-align:right;">المستندات المستخدمة</td><td style="text-align:right;">${documents.length ? documents.join('، ') : 'لا توجد'}</td></tr>
+                             <tr><td style="text-align:right;">طريقة ترقيم أوامر الشراء</td><td style="text-align:right;">${getSelectText('orderNumbering')}</td></tr>
+                             <tr><td style="text-align:right;">توثيق فواتير الموردين</td><td style="text-align:right;">${getSelectText('invoiceDocumentation')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">إدارة الموردين</h2>
+                        <table class="pdf-table">\n                             <tr><th style="width: 35%;">البيان</th><th>القيمة</th> </tr>
+                             <tr><td style="text-align:right;">عدد الموردين النشطين</td><td style="text-align:right;">${getNumberValue('suppliersCount')}</td></tr>
+                             <tr><td style="text-align:right;">نظام إدارة الموردين</td><td style="text-align:right;">${getSelectText('supplierManagement')}</td></tr>
+                             <tr><td style="text-align:right;">تصنيف الموردين</td><td style="text-align:right;">${getSelectText('supplierClassification')}</td></tr>
+                             <tr><td style="text-align:right;">تقييم أداء الموردين</td><td style="text-align:right;">${getSelectText('supplierEvaluation')}</td></tr>
+                             <tr><td style="text-align:right;">شروط الدفع</td><td style="text-align:right;">${getFieldValue('paymentTerms')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">سياسات الشراء والموافقات</h2>
+                        <table class="pdf-table">\n                             <tr><th style="width: 35%;">البيان</th><th>القيمة</th> </tr>
+                             <tr><td style="text-align:right;">سياسة شراء موثقة</td><td style="text-align:right;">${getSelectText('procurementPolicy')}</td></tr>
+                             <tr><td style="text-align:right;">نظام الموافقات</td><td style="text-align:right;">${getSelectText('approvalSystem')}</td></tr>
+                             <tr><td style="text-align:right;">مستويات الموافقة</td><td style="text-align:right;">${getSelectText('approvalLevels')}</td></tr>
+                             <tr><td style="text-align:right;">حدود الصلاحيات المالية</td><td style="text-align:right;">${getFieldValue('financialLimits')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">طرق الدفع للموردين</h2>
+                        <table class="pdf-table">\n                             <tr><th style="width: 35%;">البيان</th><th>القيمة</th> </tr>
+                             <tr><td style="text-align:right;">طرق الدفع المتاحة</td><td style="text-align:right;">${paymentMethods.length ? paymentMethods.join('، ') : 'لا توجد'}</td></tr>
+                             <tr><td style="text-align:right;">متوسط فترة السداد</td><td style="text-align:right;">${getNumberValue('paymentPeriod')} يوم</td></tr>
+                             <tr><td style="text-align:right;">نسبة المشتريات الآجلة</td><td style="text-align:right;">${getFieldValue('creditPurchasesPercent')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">المشاكل والتحديات</h2>
+                        <table class="pdf-table">\n                             <tr><th style="width: 35%;">البيان</th><th>القيمة</th> </tr>
+                             <tr><td style="text-align:right;">المشاكل الموجودة</td><td style="text-align:right;">${issues.length ? issues.join('، ') : 'لا توجد مشاكل محددة'}</td></tr>
+                             <tr><td style="text-align:right;">مشاكل أخرى</td><td style="text-align:right;">${getFieldValue('otherIssues')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">احتياجات وتطلعات</h2>
+                        <table class="pdf-table">\n                             <tr><th style="width: 35%;">البيان</th><th>القيمة</th> </tr>
+                             <tr><td style="text-align:right;">التحسينات المطلوبة</td><td style="text-align:right;">${getFieldValue('improvements')}</td></tr>
+                             <tr><td style="text-align:right;">التقارير المطلوبة</td><td style="text-align:right;">${getFieldValue('requiredReports')}</td></tr>
+                             <tr><td style="text-align:right;">معلومات إضافية</td><td style="text-align:right;">${getFieldValue('additionalInfo')}</td></tr>
+                         </table>
+                    </div>
+                    
+                    <div style="page-break-before: always; margin-top: 40px;">
+                        <div class="pdf-footer">
+                            <div style="font-size: 20px; font-weight: 700; color: #52b788;">تكاليف - حلول أعمال ذكية</div>
+                            <div>القاهرة - مصر | +20 104 439 1177 | info@takalief.com</div>
+                            <hr style="width: 150px; margin: 15px auto; border: 1px solid #52b788;">
+                            <p>تم تعبئة هذا الاستبيان لتحليل نظام المشتريات الحالي</p>
+                            <p>تاريخ الإصدار: ${currentDate}</p>
+                            <p style="margin-top: 20px;">توقيع المسؤول: _________________________</p>
+                            <p>جميع الحقوق محفوظة © 2026</p>
+                        </div>
+                    </div>
+                `;
+                
+                pdfContainer.appendChild(pdfWrapper);
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                const canvas = await html2canvas(pdfContainer, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true });
+                const { jsPDF } = window.jspdf;
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210;
+                const pageHeight = 297;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+                
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                heightLeft -= pageHeight;
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                    heightLeft -= pageHeight;
+                }
+                
+                pdf.save(`Procurement_System_${companyName.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0,10)}.pdf`);
+                
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '0';
+                pdfContainer.style.position = 'fixed';
+                pdfContainer.style.top = '-99999px';
+                
+                exportBtn.innerHTML = originalText;
+                exportBtn.disabled = false;
+                alert('تم تصدير التقرير بنجاح');
+            } catch (error) {
+                console.error('PDF Error:', error);
+                alert('حدث خطأ: ' + error.message);
+                const exportBtn = event.target;
+                exportBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)';
+                exportBtn.disabled = false;
+            }
+        }
+        
+        function init() {
+            refreshPreview();
+            const today = new Date().toISOString().split('T')[0];
+            if (document.getElementById('submissionDate')) document.getElementById('submissionDate').value = today;
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
